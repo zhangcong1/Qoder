@@ -1,0 +1,453 @@
+// 组件通用样式
+
+// 按钮组件样式
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  text-decoration: none;
+  user-select: none;
+  
+  &:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  // 按钮尺寸
+  &--small {
+    padding: 4px 8px;
+    font-size: var(--font-size-xs);
+  }
+  
+  &--large {
+    padding: 12px 24px;
+    font-size: var(--font-size-base);
+  }
+  
+  // 按钮类型
+  &--primary {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    
+    &:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    
+    &:active {
+      background: var(--primary-active);
+      border-color: var(--primary-active);
+    }
+  }
+  
+  &--secondary {
+    background: transparent;
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    
+    &:hover {
+      background: var(--primary-light);
+    }
+  }
+  
+  &--success {
+    background: var(--success-color);
+    color: white;
+    border-color: var(--success-color);
+  }
+  
+  &--warning {
+    background: var(--warning-color);
+    color: white;
+    border-color: var(--warning-color);
+  }
+  
+  &--error {
+    background: var(--error-color);
+    color: white;
+    border-color: var(--error-color);
+  }
+  
+  &--ghost {
+    background: transparent;
+    color: var(--text-primary);
+    border-color: var(--border-base);
+    
+    &:hover {
+      background: var(--bg-tertiary);
+    }
+  }
+  
+  &--text {
+    background: transparent;
+    color: var(--primary-color);
+    border: none;
+    padding: 4px 8px;
+    
+    &:hover {
+      background: var(--primary-light);
+    }
+  }
+}
+
+// 卡片组件样式
+.card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-light);
+  overflow: hidden;
+  
+  &__header {
+    padding: var(--spacing-lg);
+    border-bottom: 1px solid var(--border-light);
+    
+    &-title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+      margin: 0;
+    }
+    
+    &-extra {
+      color: var(--text-secondary);
+      font-size: var(--font-size-sm);
+    }
+  }
+  
+  &__body {
+    padding: var(--spacing-lg);
+  }
+  
+  &__footer {
+    padding: var(--spacing-lg);
+    border-top: 1px solid var(--border-light);
+    background: var(--bg-secondary);
+  }
+  
+  &--hoverable {
+    transition: all var(--transition-base);
+    cursor: pointer;
+    
+    &:hover {
+      box-shadow: var(--shadow-base);
+      transform: translateY(-2px);
+    }
+  }
+  
+  &--borderless {
+    border: none;
+  }
+}
+
+// 标签组件样式
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: all var(--transition-base);
+  
+  &:hover {
+    background: var(--primary-color);
+    color: white;
+  }
+  
+  &--primary {
+    background: var(--primary-light);
+    color: var(--primary-color);
+  }
+  
+  &--success {
+    background: rgba(82, 196, 26, 0.1);
+    color: var(--success-color);
+  }
+  
+  &--warning {
+    background: rgba(250, 173, 20, 0.1);
+    color: var(--warning-color);
+  }
+  
+  &--error {
+    background: rgba(255, 77, 79, 0.1);
+    color: var(--error-color);
+  }
+  
+  &--large {
+    padding: 4px 12px;
+    font-size: var(--font-size-sm);
+  }
+  
+  &__close {
+    margin-left: 4px;
+    cursor: pointer;
+    opacity: 0.6;
+    
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+// 头像组件样式
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+  
+  &--circle {
+    border-radius: 50%;
+  }
+  
+  &--square {
+    border-radius: var(--border-radius-base);
+  }
+  
+  &--small {
+    width: 24px;
+    height: 24px;
+    font-size: var(--font-size-xs);
+  }
+  
+  &--default {
+    width: 32px;
+    height: 32px;
+    font-size: var(--font-size-sm);
+  }
+  
+  &--large {
+    width: 40px;
+    height: 40px;
+    font-size: var(--font-size-base);
+  }
+  
+  &--xl {
+    width: 64px;
+    height: 64px;
+    font-size: var(--font-size-xl);
+  }
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  &__badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    background: var(--success-color);
+    border: 2px solid var(--bg-primary);
+    border-radius: 50%;
+  }
+}
+
+// 徽章组件样式
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  background: var(--error-color);
+  color: white;
+  
+  &--dot {
+    width: 6px;
+    height: 6px;
+    min-width: auto;
+    padding: 0;
+    border-radius: 50%;
+  }
+  
+  &--primary {
+    background: var(--primary-color);
+  }
+  
+  &--success {
+    background: var(--success-color);
+  }
+  
+  &--warning {
+    background: var(--warning-color);
+  }
+  
+  &--info {
+    background: var(--info-color);
+  }
+}
+
+// 分割线组件样式
+.divider {
+  border: none;
+  border-top: 1px solid var(--border-light);
+  margin: var(--spacing-lg) 0;
+  
+  &--vertical {
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    border-top: none;
+    border-left: 1px solid var(--border-light);
+    margin: 0 var(--spacing-sm);
+    vertical-align: middle;
+  }
+  
+  &--dashed {
+    border-style: dashed;
+  }
+}
+
+// 骨架屏组件样式
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-quaternary) 50%, var(--bg-tertiary) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: var(--border-radius-base);
+  
+  &--text {
+    height: 16px;
+    margin: 8px 0;
+    
+    &:last-child {
+      width: 60%;
+    }
+  }
+  
+  &--title {
+    height: 24px;
+    width: 40%;
+    margin: 12px 0;
+  }
+  
+  &--avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+  }
+  
+  &--button {
+    height: 32px;
+    width: 80px;
+  }
+  
+  &--image {
+    height: 200px;
+    width: 100%;
+  }
+  
+  &--paragraph {
+    .skeleton--text {
+      &:nth-child(1) { width: 100%; }
+      &:nth-child(2) { width: 95%; }
+      &:nth-child(3) { width: 85%; }
+      &:nth-child(4) { width: 60%; }
+    }
+  }
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+// 空状态组件样式
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-2xl);
+  text-align: center;
+  
+  &__image {
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--spacing-lg);
+    opacity: 0.4;
+  }
+  
+  &__title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  &__description {
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  &__action {
+    // 操作按钮样式继承 .btn
+  }
+}
+
+// 加载动画
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border-light);
+  border-radius: 50%;
+  border-top-color: var(--primary-color);
+  animation: loading-spin 1s linear infinite;
+  
+  &--large {
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
+  }
+  
+  &--small {
+    width: 16px;
+    height: 16px;
+    border-width: 1px;
+  }
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,402 @@
+// 响应式工具类
+
+// 响应式混入
+@mixin mobile {
+  @media (max-width: #{breakpoint('mobile') - 1px}) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: #{breakpoint('mobile')}) and (max-width: #{breakpoint('tablet') - 1px}) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: #{breakpoint('tablet')}) {
+    @content;
+  }
+}
+
+@mixin wide {
+  @media (min-width: #{breakpoint('desktop')}) {
+    @content;
+  }
+}
+
+@mixin mobile-only {
+  @media (max-width: #{breakpoint('mobile') - 1px}) {
+    @content;
+  }
+}
+
+@mixin tablet-up {
+  @media (min-width: #{breakpoint('mobile')}) {
+    @content;
+  }
+}
+
+@mixin desktop-up {
+  @media (min-width: #{breakpoint('tablet')}) {
+    @content;
+  }
+}
+
+// 容器响应式
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+  
+  @include tablet-up {
+    padding: 0 var(--spacing-lg);
+  }
+  
+  @include desktop-up {
+    max-width: var(--content-max-width);
+    padding: 0 var(--spacing-xl);
+  }
+}
+
+// 网格系统
+.grid {
+  display: grid;
+  gap: var(--spacing-md);
+  
+  &--cols-1 { grid-template-columns: repeat(1, 1fr); }
+  &--cols-2 { grid-template-columns: repeat(2, 1fr); }
+  &--cols-3 { grid-template-columns: repeat(3, 1fr); }
+  &--cols-4 { grid-template-columns: repeat(4, 1fr); }
+  &--cols-5 { grid-template-columns: repeat(5, 1fr); }
+  &--cols-6 { grid-template-columns: repeat(6, 1fr); }
+  &--cols-12 { grid-template-columns: repeat(12, 1fr); }
+  
+  // 响应式网格
+  @include mobile {
+    &--responsive {
+      &.grid--cols-2,
+      &.grid--cols-3,
+      &.grid--cols-4,
+      &.grid--cols-5,
+      &.grid--cols-6 {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+  
+  @include tablet {
+    &--responsive {
+      &.grid--cols-3,
+      &.grid--cols-4,
+      &.grid--cols-5,
+      &.grid--cols-6 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  }
+}
+
+// 弹性布局响应式
+.flex-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  
+  @include mobile {
+    flex-direction: column;
+  }
+}
+
+// 显示/隐藏响应式工具类
+.hidden-mobile {
+  @include mobile {
+    display: none !important;
+  }
+}
+
+.hidden-tablet {
+  @include tablet {
+    display: none !important;
+  }
+}
+
+.hidden-desktop {
+  @include desktop-up {
+    display: none !important;
+  }
+}
+
+.visible-mobile {
+  display: none !important;
+  
+  @include mobile {
+    display: block !important;
+  }
+}
+
+.visible-tablet {
+  display: none !important;
+  
+  @include tablet {
+    display: block !important;
+  }
+}
+
+.visible-desktop {
+  display: none !important;
+  
+  @include desktop-up {
+    display: block !important;
+  }
+}
+
+// 文本大小响应式
+.text-responsive {
+  @include mobile {
+    font-size: var(--font-size-sm);
+  }
+  
+  @include tablet-up {
+    font-size: var(--font-size-base);
+  }
+  
+  @include desktop-up {
+    font-size: var(--font-size-lg);
+  }
+}
+
+// 标题响应式
+.title-responsive {
+  @include mobile {
+    font-size: var(--font-size-xl);
+  }
+  
+  @include tablet-up {
+    font-size: var(--font-size-2xl);
+  }
+  
+  @include desktop-up {
+    font-size: var(--font-size-3xl);
+  }
+}
+
+// 间距响应式
+.spacing-responsive {
+  @include mobile {
+    padding: var(--spacing-sm);
+    margin: var(--spacing-sm) 0;
+  }
+  
+  @include tablet-up {
+    padding: var(--spacing-md);
+    margin: var(--spacing-md) 0;
+  }
+  
+  @include desktop-up {
+    padding: var(--spacing-lg);
+    margin: var(--spacing-lg) 0;
+  }
+}
+
+// 卡片响应式
+.card-responsive {
+  @include mobile {
+    border-radius: var(--border-radius-base);
+    margin: var(--spacing-sm);
+    
+    .card__body {
+      padding: var(--spacing-md);
+    }
+  }
+  
+  @include tablet-up {
+    border-radius: var(--border-radius-lg);
+    margin: var(--spacing-md);
+    
+    .card__body {
+      padding: var(--spacing-lg);
+    }
+  }
+}
+
+// 导航响应式
+.nav-responsive {
+  @include mobile {
+    flex-direction: column;
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background: var(--bg-primary);
+    border-top: 1px solid var(--border-light);
+    box-shadow: var(--shadow-base);
+    transform: translateY(-100%);
+    transition: transform var(--transition-base);
+    
+    &.active {
+      transform: translateY(0);
+    }
+  }
+  
+  @include tablet-up {
+    flex-direction: row;
+    position: static;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    transform: none;
+  }
+}
+
+// 侧边栏响应式
+.sidebar-responsive {
+  @include mobile {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border-light);
+    transform: translateX(-100%);
+    transition: transform var(--transition-base);
+    z-index: var(--z-fixed);
+    
+    &.active {
+      transform: translateX(0);
+    }
+  }
+  
+  @include tablet-up {
+    position: static;
+    transform: none;
+    z-index: auto;
+  }
+}
+
+// 表格响应式
+.table-responsive {
+  @include mobile {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    
+    table {
+      min-width: 600px;
+    }
+  }
+}
+
+// 模态框响应式
+.modal-responsive {
+  @include mobile {
+    .modal__content {
+      width: 95vw;
+      max-height: 90vh;
+      margin: 5vh auto;
+      border-radius: var(--border-radius-base);
+    }
+  }
+  
+  @include tablet-up {
+    .modal__content {
+      width: auto;
+      max-width: 600px;
+      max-height: 80vh;
+      margin: 10vh auto;
+      border-radius: var(--border-radius-lg);
+    }
+  }
+}
+
+// 图片响应式
+.image-responsive {
+  width: 100%;
+  height: auto;
+  
+  @include mobile {
+    border-radius: var(--border-radius-base);
+  }
+  
+  @include tablet-up {
+    border-radius: var(--border-radius-lg);
+  }
+}
+
+// 按钮响应式
+.button-responsive {
+  @include mobile {
+    width: 100%;
+    padding: var(--spacing-md) var(--spacing-lg);
+    font-size: var(--font-size-base);
+  }
+  
+  @include tablet-up {
+    width: auto;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-size: var(--font-size-sm);
+  }
+}
+
+// 表单响应式
+.form-responsive {
+  .form-group {
+    @include mobile {
+      margin-bottom: var(--spacing-md);
+    }
+    
+    @include tablet-up {
+      margin-bottom: var(--spacing-lg);
+    }
+  }
+  
+  .form-control {
+    @include mobile {
+      padding: var(--spacing-md);
+      font-size: var(--font-size-base);
+    }
+    
+    @include tablet-up {
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-sm);
+    }
+  }
+}
+
+// 文章内容响应式
+.article-content-responsive {
+  @include mobile {
+    padding: var(--spacing-md);
+    
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: var(--spacing-lg);
+      margin-bottom: var(--spacing-sm);
+    }
+    
+    p, ul, ol, blockquote {
+      margin-bottom: var(--spacing-md);
+    }
+    
+    img {
+      margin: var(--spacing-md) 0;
+    }
+  }
+  
+  @include tablet-up {
+    padding: var(--spacing-lg) var(--spacing-xl);
+    
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: var(--spacing-xl);
+      margin-bottom: var(--spacing-md);
+    }
+    
+    p, ul, ol, blockquote {
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    img {
+      margin: var(--spacing-lg) 0;
+    }
+  }
+}
