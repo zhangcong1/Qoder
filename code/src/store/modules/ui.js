@@ -53,11 +53,6 @@ const mutations = {
       id,
       ...toast
     })
-    
-    // 自动移除toast
-    setTimeout(() => {
-      state.toasts = state.toasts.filter(t => t.id !== id)
-    }, toast.duration || 3000)
   },
   
   REMOVE_TOAST(state, id) {
@@ -109,7 +104,16 @@ const actions = {
   },
   
   showToast({ commit }, toast) {
-    commit('ADD_TOAST', toast)
+    const id = Date.now()
+    const toastWithId = { id, ...toast }
+    commit('ADD_TOAST', toastWithId)
+    
+    // 自动移除toast
+    setTimeout(() => {
+      commit('REMOVE_TOAST', id)
+    }, toast.duration || 3000)
+    
+    return id
   },
   
   hideToast({ commit }, id) {

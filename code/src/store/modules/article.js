@@ -188,7 +188,7 @@ const actions = {
     }
   },
   
-  toggleLike({ commit }, articleId) {
+  toggleLike({ commit, state }, articleId) {
     // 模拟点赞/取消点赞
     const currentArticle = state.currentArticle
     const article = state.articles.find(a => a.id === articleId)
@@ -205,7 +205,7 @@ const actions = {
     return isLiked
   },
   
-  toggleBookmark({ commit }, articleId) {
+  toggleBookmark({ commit, state }, articleId) {
     // 模拟收藏/取消收藏
     const currentArticle = state.currentArticle
     const article = state.articles.find(a => a.id === articleId)

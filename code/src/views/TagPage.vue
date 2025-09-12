@@ -21,7 +21,7 @@
       :current-page="currentPage"
       :total-count="totalCount"
       :show-header="false"
-      :empty-message="`暂无包含 \"${tagName}\" 标签的文章`"
+      :empty-message="emptyMessage"
       @sort-change="handleSortChange"
       @load-more="handleLoadMore"
     />
@@ -55,6 +55,10 @@ export default {
 
     tagName() {
       return decodeURIComponent(this.name)
+    },
+
+    emptyMessage() {
+      return `暂无包含 "${this.tagName}" 标签的文章`
     },
 
     hasMore() {

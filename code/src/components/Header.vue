@@ -130,147 +130,185 @@
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'BlogHeader',
-  data() {
-    return {
-      searchKeyword: '',
-      searchFocused: false,
-      showSuggestions: false,
-      showDropdown: false,
-      userMenuOpen: false,
-      debounceTimer: null
+  setup() {
+    const store = useStore()
+    const router = useRouter()
+    
+    // 响应式数据
+    const searchKeyword = ref('')
+    const searchFocused = ref(false)
+    const showSuggestions = ref(false)
+    const showDropdown = ref(false)
+    const userMenuOpen = ref(false)
+    const debounceTimer = ref(null)
+    
+    // 计算属性
+    const categories = computed(() => store.state.category.categories)
+    const suggestions = computed(() => store.state.search.suggestions)
+    const theme = computed(() => store.state.ui.theme)
+    const mobileMenuOpen = computed(() => store.state.ui.mobileMenuOpen)
+    const isAuthenticated = computed(() => store.getters['user/isAuthenticated'])
+    const currentUser = computed(() => store.getters['user/currentUser'])
+    
+    // 方法
+    const handleSearchFocus = () => {
+      searchFocused.value = true
+      showSuggestions.value = true
     }
-  },
-  computed: {
-    ...mapState('category', ['categories']),
-    ...mapState('search', ['suggestions']),
-    ...mapState('ui', ['theme', 'mobileMenuOpen']),
-    ...mapGetters('user', ['isAuthenticated', 'currentUser'])
-  },
-  methods: {
-    ...mapActions('ui', ['toggleMobileMenu', 'setTheme', 'showToast']),
-    ...mapActions('user', ['login', 'logout']),
-    ...mapActions('search', ['performSearch', 'fetchSearchSuggestions']),
-    ...mapActions('category', ['fetchCategories']),
-
-    handleSearchFocus() {
-      this.searchFocused = true
-      this.showSuggestions = true
-    },
-
-    handleSearchBlur() {
+    
+    const handleSearchBlur = () => {
       // 延迟隐藏建议，允许点击建议项
       setTimeout(() => {
-        this.searchFocused = false
-        this.showSuggestions = false
+        searchFocused.value = false
+        showSuggestions.value = false
       }, 200)
-    },
-
-    handleSearchInput() {
+    }
+    
+    const handleSearchInput = () => {
       // 防抖处理搜索建议
-      clearTimeout(this.debounceTimer)
-      this.debounceTimer = setTimeout(() => {
-        if (this.searchKeyword.trim()) {
-          this.fetchSearchSuggestions(this.searchKeyword)
+      clearTimeout(debounceTimer.value)
+      debounceTimer.value = setTimeout(() => {
+        if (searchKeyword.value.trim()) {
+          store.dispatch('search/fetchSearchSuggestions', searchKeyword.value)
         }
       }, 300)
-    },
-
-    async performSearch() {
-      if (!this.searchKeyword.trim()) return
+    }
+    
+    const performSearch = async () => {
+      if (!searchKeyword.value.trim()) return
       
       try {
-        await this.$router.push({
+        await router.push({
           name: 'SearchResults',
-          query: { q: this.searchKeyword }
+          query: { q: searchKeyword.value }
         })
-        this.showSuggestions = false
+        showSuggestions.value = false
       } catch (error) {
         // 路由重复跳转错误忽略
         if (error.name !== 'NavigationDuplicated') {
           console.error('搜索跳转失败:', error)
         }
       }
-    },
-
-    selectSuggestion(suggestion) {
+    }
+    
+    const selectSuggestion = (suggestion) => {
       if (suggestion.type === 'article') {
-        this.$router.push(`/article/${suggestion.id}`)
+        router.push(`/article/${suggestion.id}`)
       }
-      this.showSuggestions = false
-    },
-
-    toggleTheme() {
-      const newTheme = this.theme === 'light' ? 'dark' : 'light'
-      this.setTheme(newTheme)
-      this.showToast({
+      showSuggestions.value = false
+    }
+    
+    const toggleTheme = () => {
+      const newTheme = theme.value === 'light' ? 'dark' : 'light'
+      store.dispatch('ui/setTheme', newTheme)
+      store.dispatch('ui/showToast', {
         message: `已切换到${newTheme === 'light' ? '浅色' : '深色'}模式`,
         type: 'success'
       })
-    },
-
-    toggleUserMenu() {
-      this.userMenuOpen = !this.userMenuOpen
-    },
-
-    async handleLogin() {
+    }
+    
+    const toggleUserMenu = () => {
+      userMenuOpen.value = !userMenuOpen.value
+    }
+    
+    const toggleMobileMenu = () => {
+      store.dispatch('ui/toggleMobileMenu')
+    }
+    
+    const handleLogin = async () => {
       try {
         // 模拟登录
-        await this.login({ username: 'demo', password: 'demo' })
-        this.showToast({
+        await store.dispatch('user/login', { username: 'demo', password: 'demo' })
+        store.dispatch('ui/showToast', {
           message: '登录成功',
           type: 'success'
         })
       } catch (error) {
-        this.showToast({
+        store.dispatch('ui/showToast', {
           message: '登录失败',
           type: 'error'
         })
       }
-    },
-
-    async handleLogout() {
+    }
+    
+    const handleLogout = async () => {
       try {
-        await this.logout()
-        this.userMenuOpen = false
-        this.showToast({
+        await store.dispatch('user/logout')
+        userMenuOpen.value = false
+        store.dispatch('ui/showToast', {
           message: '已退出登录',
           type: 'success'
         })
       } catch (error) {
-        this.showToast({
+        store.dispatch('ui/showToast', {
           message: '退出登录失败',
           type: 'error'
         })
       }
-    },
-
+    }
+    
     // 点击外部关闭菜单
-    handleClickOutside(event) {
-      if (!this.$el.contains(event.target)) {
-        this.userMenuOpen = false
-        this.showDropdown = false
+    const handleClickOutside = (event) => {
+      // 在setup中无法直接访问$el，这里需要在组件挂载后设置
+      const headerEl = document.querySelector('.header')
+      if (headerEl && !headerEl.contains(event.target)) {
+        userMenuOpen.value = false
+        showDropdown.value = false
       }
     }
-  },
-  async created() {
-    // 获取分类列表
-    try {
-      await this.fetchCategories()
-    } catch (error) {
-      console.error('获取分类失败:', error)
-    }
-  },
-  mounted() {
-    document.addEventListener('click', this.handleClickOutside)
-  },
-  beforeDestroy() {
-    document.removeEventListener('click', this.handleClickOutside)
-    if (this.debounceTimer) {
-      clearTimeout(this.debounceTimer)
+    
+    // 生命周期
+    onMounted(async () => {
+      // 获取分类列表
+      try {
+        await store.dispatch('category/fetchCategories')
+      } catch (error) {
+        console.error('获取分类失败:', error)
+      }
+      
+      document.addEventListener('click', handleClickOutside)
+    })
+    
+    onUnmounted(() => {
+      document.removeEventListener('click', handleClickOutside)
+      if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+      }
+    })
+    
+    return {
+      // 响应式数据
+      searchKeyword,
+      searchFocused,
+      showSuggestions,
+      showDropdown,
+      userMenuOpen,
+      
+      // 计算属性
+      categories,
+      suggestions,
+      theme,
+      mobileMenuOpen,
+      isAuthenticated,
+      currentUser,
+      
+      // 方法
+      handleSearchFocus,
+      handleSearchBlur,
+      handleSearchInput,
+      performSearch,
+      selectSuggestion,
+      toggleTheme,
+      toggleUserMenu,
+      toggleMobileMenu,
+      handleLogin,
+      handleLogout
     }
   }
 }

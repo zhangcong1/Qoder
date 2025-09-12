@@ -12,7 +12,8 @@
 </template>
 
 <script>
-import { mapState, mapActions } from 'vuex'
+import { computed, onMounted } from 'vue'
+import { useStore } from 'vuex'
 import Header from './components/Header.vue'
 import Sidebar from './components/Sidebar.vue'
 import Footer from './components/Footer.vue'
@@ -24,21 +25,24 @@ export default {
     Sidebar,
     Footer
   },
-  computed: {
-    ...mapState('ui', ['theme']),
-    isDarkMode() {
-      return this.theme === 'dark'
+  setup() {
+    const store = useStore()
+    
+    // 计算属性
+    const theme = computed(() => store.state.ui.theme)
+    const isDarkMode = computed(() => theme.value === 'dark')
+    
+    // 生命周期
+    onMounted(() => {
+      // 加载用户数据和主题设置
+      store.dispatch('ui/loadTheme')
+      store.dispatch('user/loadUserFromStorage')
+      store.dispatch('user/loadPreferences')
+    })
+    
+    return {
+      isDarkMode
     }
-  },
-  methods: {
-    ...mapActions('ui', ['loadTheme']),
-    ...mapActions('user', ['loadUserFromStorage', 'loadPreferences'])
-  },
-  async created() {
-    // 加载用户数据和主题设置
-    this.loadTheme()
-    this.loadUserFromStorage()
-    this.loadPreferences()
   }
 }
 </script>

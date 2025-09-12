@@ -5,6 +5,7 @@
 </template>
 
 <script>
+import { computed } from 'vue'
 import ArticleDetail from '@/components/ArticleDetail.vue'
 
 export default {
@@ -18,9 +19,11 @@ export default {
       required: true
     }
   },
-  computed: {
-    articleId() {
-      return parseInt(this.id)
+  setup(props) {
+    const articleId = computed(() => parseInt(props.id))
+    
+    return {
+      articleId
     }
   }
 }

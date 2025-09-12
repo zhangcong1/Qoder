@@ -44,7 +44,8 @@
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex'
+import { ref, computed, onMounted } from 'vue'
+import { useStore } from 'vuex'
 import ArticleList from '@/components/ArticleList.vue'
 
 export default {
@@ -52,82 +53,87 @@ export default {
   components: {
     ArticleList
   },
-  data() {
-    return {
-      currentSort: 'latest',
-      loadingMore: false
-    }
-  },
-  computed: {
-    ...mapState('article', ['articles', 'loading', 'pagination']),
-    ...mapState('category', ['categories']),
-    ...mapGetters('article', ['hasMoreArticles']),
-
-    hasMore() {
-      return this.hasMoreArticles
-    },
-
-    currentPage() {
-      return this.pagination.page
-    },
-
-    totalCount() {
-      return this.pagination.total
-    },
-
-    totalArticles() {
-      return this.categories.reduce((total, category) => total + category.articleCount, 0)
-    },
-
-    totalCategories() {
-      return this.categories.length
-    }
-  },
-  methods: {
-    ...mapActions('article', ['fetchArticles']),
-    ...mapActions('category', ['fetchCategories']),
-
-    async loadArticles(params = {}) {
+  setup() {
+    const store = useStore()
+    
+    // 响应式数据
+    const currentSort = ref('latest')
+    const loadingMore = ref(false)
+    
+    // 计算属性
+    const articles = computed(() => store.state.article.articles)
+    const loading = computed(() => store.state.article.loading)
+    const pagination = computed(() => store.state.article.pagination)
+    const categories = computed(() => store.state.category.categories)
+    const hasMore = computed(() => store.getters['article/hasMoreArticles'])
+    
+    const currentPage = computed(() => pagination.value.page)
+    const totalCount = computed(() => pagination.value.total)
+    
+    const totalArticles = computed(() => {
+      return categories.value.reduce((total, category) => total + category.articleCount, 0)
+    })
+    
+    const totalCategories = computed(() => categories.value.length)
+    
+    // 方法
+    const loadArticles = async (params = {}) => {
       try {
-        await this.fetchArticles({
+        await store.dispatch('article/fetchArticles', {
           page: 1,
           limit: 10,
-          sort: this.currentSort,
+          sort: currentSort.value,
           ...params
         })
       } catch (error) {
         console.error('加载文章失败:', error)
       }
-    },
-
-    async handleSortChange(sortValue) {
-      this.currentSort = sortValue
-      await this.loadArticles({ sort: sortValue })
-    },
-
-    async handleLoadMore() {
-      if (this.loadingMore || !this.hasMore) return
-
-      this.loadingMore = true
+    }
+    
+    const handleSortChange = async (sortValue) => {
+      currentSort.value = sortValue
+      await loadArticles({ sort: sortValue })
+    }
+    
+    const handleLoadMore = async () => {
+      if (loadingMore.value || !hasMore.value) return
+      
+      loadingMore.value = true
       try {
-        await this.fetchArticles({
-          page: this.currentPage + 1,
+        await store.dispatch('article/fetchArticles', {
+          page: currentPage.value + 1,
           limit: 10,
-          sort: this.currentSort
+          sort: currentSort.value
         })
       } catch (error) {
         console.error('加载更多文章失败:', error)
       } finally {
-        this.loadingMore = false
+        loadingMore.value = false
       }
     }
-  },
-  async created() {
-    // 并行加载数据
-    await Promise.all([
-      this.loadArticles(),
-      this.fetchCategories()
-    ])
+    
+    // 生命周期
+    onMounted(async () => {
+      // 并行加载数据
+      await Promise.all([
+        loadArticles(),
+        store.dispatch('category/fetchCategories')
+      ])
+    })
+    
+    return {
+      currentSort,
+      loadingMore,
+      articles,
+      loading,
+      hasMore,
+      currentPage,
+      totalCount,
+      totalArticles,
+      totalCategories,
+      handleSortChange,
+      handleLoadMore
+    }
   }
 }
 </script>

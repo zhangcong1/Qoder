@@ -45,7 +45,8 @@
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex'
+import { ref, computed, watch, onMounted } from 'vue'
+import { useStore } from 'vuex'
 import ArticleList from '@/components/ArticleList.vue'
 
 export default {
@@ -59,98 +60,102 @@ export default {
       default: ''
     }
   },
-  data() {
-    return {
-      currentSort: 'latest',
-      loadingMore: false
-    }
-  },
-  computed: {
-    ...mapState('search', ['searchResults', 'loading', 'pagination']),
-    ...mapGetters('search', ['hasMoreResults']),
-
-    hasMore() {
-      return this.hasMoreResults
-    },
-
-    currentPage() {
-      return this.pagination.page
-    },
-
-    totalCount() {
-      return this.pagination.total
-    }
-  },
-  methods: {
-    ...mapActions('search', ['performSearch']),
-
-    async searchArticles(params = {}) {
-      if (!this.keyword?.trim()) return
-
+  setup(props) {
+    const store = useStore()
+    
+    // 响应式数据
+    const currentSort = ref('latest')
+    const loadingMore = ref(false)
+    
+    // 计算属性
+    const searchResults = computed(() => store.state.search.searchResults)
+    const loading = computed(() => store.state.search.loading)
+    const pagination = computed(() => store.state.search.pagination)
+    const hasMore = computed(() => store.getters['search/hasMoreResults'])
+    
+    const currentPage = computed(() => pagination.value.page)
+    const totalCount = computed(() => pagination.value.total)
+    
+    // 方法
+    const searchArticles = async (params = {}) => {
+      if (!props.keyword?.trim()) return
+      
       try {
-        await this.performSearch({
-          keyword: this.keyword,
+        await store.dispatch('search/performSearch', {
+          keyword: props.keyword,
           params: {
             page: 1,
             limit: 10,
-            sort: this.currentSort,
+            sort: currentSort.value,
             ...params
           }
         })
       } catch (error) {
         console.error('搜索失败:', error)
       }
-    },
-
-    async handleSortChange(sortValue) {
-      this.currentSort = sortValue
-      await this.searchArticles({ sort: sortValue })
-    },
-
-    async handleLoadMore() {
-      if (this.loadingMore || !this.hasMore || !this.keyword?.trim()) return
-
-      this.loadingMore = true
+    }
+    
+    const handleSortChange = async (sortValue) => {
+      currentSort.value = sortValue
+      await searchArticles({ sort: sortValue })
+    }
+    
+    const handleLoadMore = async () => {
+      if (loadingMore.value || !hasMore.value || !props.keyword?.trim()) return
+      
+      loadingMore.value = true
       try {
-        await this.performSearch({
-          keyword: this.keyword,
+        await store.dispatch('search/performSearch', {
+          keyword: props.keyword,
           params: {
-            page: this.currentPage + 1,
+            page: currentPage.value + 1,
             limit: 10,
-            sort: this.currentSort
+            sort: currentSort.value
           }
         })
       } catch (error) {
         console.error('加载更多搜索结果失败:', error)
       } finally {
-        this.loadingMore = false
+        loadingMore.value = false
       }
-    },
-
-    getEmptyMessage() {
-      if (!this.keyword) {
+    }
+    
+    const getEmptyMessage = () => {
+      if (!props.keyword) {
         return '请输入搜索关键词'
       }
-      return `没有找到包含 "${this.keyword}" 的文章`
+      return `没有找到包含 "${props.keyword}" 的文章`
     }
-  },
-  async created() {
-    if (this.keyword) {
-      await this.searchArticles()
-      // 更新页面标题
-      document.title = `搜索 "${this.keyword}" - 技术博客`
-    }
-  },
-  async beforeRouteUpdate(to, from, next) {
-    const newKeyword = to.query.q
-    if (newKeyword !== this.keyword) {
-      this.keyword = newKeyword
-      if (newKeyword) {
-        await this.searchArticles()
+    
+    // 监听 keyword 变化
+    watch(() => props.keyword, async (newKeyword, oldKeyword) => {
+      if (newKeyword !== oldKeyword && newKeyword) {
+        await searchArticles()
         document.title = `搜索 "${newKeyword}" - 技术博客`
       }
+    })
+    
+    // 生命周期
+    onMounted(async () => {
+      if (props.keyword) {
+        await searchArticles()
+        document.title = `搜索 "${props.keyword}" - 技术博客`
+      }
+    })
+    
+    return {
+      currentSort,
+      loadingMore,
+      searchResults,
+      loading,
+      hasMore,
+      currentPage,
+      totalCount,
+      keyword: computed(() => props.keyword),
+      handleSortChange,
+      handleLoadMore,
+      getEmptyMessage
     }
-    next()
   }
 }
 </script>

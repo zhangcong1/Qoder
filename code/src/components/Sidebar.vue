@@ -109,13 +109,71 @@
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useStore } from 'vuex'
 
 export default {
   name: 'BlogSidebar',
+  setup() {
+    const store = useStore()
+    
+    // 使用Composition API管理滚动相关状态
+    const showBackToTop = ref(false)
+    
+    // 计算属性
+    const categories = computed(() => store.state.category.categories)
+    const selectedCategory = computed(() => store.state.category.selectedCategory)
+    const popularArticles = computed(() => store.state.article.popularArticles)
+    const loading = computed(() => store.state.article.loading)
+    const sidebarOpen = computed(() => store.state.ui.sidebarOpen)
+    const popularTags = computed(() => store.getters['category/popularTags'])
+    
+    // 滚动处理方法
+    const handleScroll = () => {
+      showBackToTop.value = window.scrollY > 500
+    }
+    
+    const scrollToTop = () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      })
+    }
+    
+    // 生命周期
+    onMounted(async () => {
+      window.addEventListener('scroll', handleScroll)
+      
+      try {
+        // 并行加载数据
+        await Promise.all([
+          store.dispatch('category/fetchCategories'),
+          store.dispatch('category/fetchTags'),
+          store.dispatch('article/fetchPopularArticles', 6)
+        ])
+      } catch (error) {
+        console.error('加载侧边栏数据失败:', error)
+      }
+    })
+    
+    onUnmounted(() => {
+      window.removeEventListener('scroll', handleScroll)
+    })
+    
+    return {
+      showBackToTop,
+      categories,
+      selectedCategory,
+      popularArticles,
+      loading,
+      sidebarOpen,
+      popularTags,
+      scrollToTop
+    }
+  },
+  // 保留部分Options API用于简单的静态数据和工具方法
   data() {
     return {
-      showBackToTop: false,
       friendLinks: [
         { name: 'Vue.js', url: 'https://vuejs.org' },
         { name: 'React', url: 'https://reactjs.org' },
@@ -126,11 +184,6 @@ export default {
     }
   },
   computed: {
-    ...mapState('category', ['categories', 'selectedCategory']),
-    ...mapState('article', ['popularArticles', 'loading']),
-    ...mapState('ui', ['sidebarOpen']),
-    ...mapGetters('category', ['popularTags']),
-
     totalArticles() {
       return this.categories.reduce((total, category) => total + category.articleCount, 0)
     },
@@ -150,9 +203,6 @@ export default {
     }
   },
   methods: {
-    ...mapActions('category', ['fetchCategories', 'fetchTags']),
-    ...mapActions('article', ['fetchPopularArticles']),
-
     formatNumber(num) {
       if (num >= 10000) {
         return (num / 10000).toFixed(1) + 'w'
@@ -160,36 +210,7 @@ export default {
         return (num / 1000).toFixed(1) + 'k'
       }
       return num.toString()
-    },
-
-    scrollToTop() {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      })
-    },
-
-    handleScroll() {
-      this.showBackToTop = window.scrollY > 500
     }
-  },
-  async created() {
-    try {
-      // 并行加载数据
-      await Promise.all([
-        this.fetchCategories(),
-        this.fetchTags(),
-        this.fetchPopularArticles(6)
-      ])
-    } catch (error) {
-      console.error('加载侧边栏数据失败:', error)
-    }
-  },
-  mounted() {
-    window.addEventListener('scroll', this.handleScroll)
-  },
-  beforeDestroy() {
-    window.removeEventListener('scroll', this.handleScroll)
   }
 }
 </script>

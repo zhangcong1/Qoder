@@ -1,7 +1,6 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 
-Vue.use(VueRouter)
+// Vue.use(VueRouter) // Vue3中不再需要
 
 // 路由组件懒加载
 const Home = () => import('@/views/Home.vue')
@@ -66,7 +65,7 @@ const routes = [
   },
   {
     // 404 页面
-    path: '*',
+    path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/views/NotFound.vue'),
     meta: {
@@ -75,15 +74,14 @@ const routes = [
   }
 ]
 
-const router = new VueRouter({
-  mode: 'history',
-  base: process.env.BASE_URL,
+const router = createRouter({
+  history: createWebHistory(process.env.BASE_URL),
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else {
-      return { x: 0, y: 0 }
+      return { top: 0, left: 0 }
     }
   }
 })

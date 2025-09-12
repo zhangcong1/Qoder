@@ -26,7 +26,7 @@
       :current-page="currentPage"
       :total-count="totalCount"
       :show-header="false"
-      :empty-message="`${category?.name || '该分类'}下暂无文章`"
+      :empty-message="emptyMessage"
       @sort-change="handleSortChange"
       @load-more="handleLoadMore"
     />
@@ -34,7 +34,8 @@
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex'
+import { ref, computed, watch, onMounted } from 'vue'
+import { useStore } from 'vuex'
 import ArticleList from '@/components/ArticleList.vue'
 
 export default {
@@ -48,104 +49,109 @@ export default {
       required: true
     }
   },
-  data() {
-    return {
-      currentSort: 'latest',
-      loadingMore: false
-    }
-  },
-  computed: {
-    ...mapState('article', ['articles', 'loading', 'pagination']),
-    ...mapGetters('category', ['getCategoryBySlug']),
-    ...mapGetters('article', ['hasMoreArticles']),
-
-    category() {
-      return this.getCategoryBySlug(this.slug)
-    },
-
-    hasMore() {
-      return this.hasMoreArticles
-    },
-
-    currentPage() {
-      return this.pagination.page
-    },
-
-    totalCount() {
-      return this.pagination.total
-    }
-  },
-  methods: {
-    ...mapActions('article', ['fetchArticlesByCategory']),
-    ...mapActions('category', ['fetchCategories', 'selectCategory']),
-
-    async loadArticles(params = {}) {
-      if (!this.category) return
-
+  setup(props) {
+    const store = useStore()
+    
+    // 使用Composition API管理处理状态
+    const currentSort = ref('latest')
+    const loadingMore = ref(false)
+    
+    // 计算属性
+    const articles = computed(() => store.state.article.articles)
+    const loading = computed(() => store.state.article.loading)
+    const pagination = computed(() => store.state.article.pagination)
+    const hasMore = computed(() => store.getters['article/hasMoreArticles'])
+    
+    const category = computed(() => store.getters['category/getCategoryBySlug'](props.slug))
+    const currentPage = computed(() => pagination.value.page)
+    const totalCount = computed(() => pagination.value.total)
+    
+    const emptyMessage = computed(() => {
+      return `${category.value?.name || '该分类'}下暂无文章`
+    })
+    
+    // 方法
+    const loadArticles = async (params = {}) => {
+      if (!category.value) return
+      
       try {
-        await this.fetchArticlesByCategory({
-          categorySlug: this.slug,
+        await store.dispatch('article/fetchArticlesByCategory', {
+          categorySlug: props.slug,
           params: {
             page: 1,
             limit: 10,
-            sort: this.currentSort,
+            sort: currentSort.value,
             ...params
           }
         })
       } catch (error) {
         console.error('加载分类文章失败:', error)
       }
-    },
-
-    async handleSortChange(sortValue) {
-      this.currentSort = sortValue
-      await this.loadArticles({ sort: sortValue })
-    },
-
-    async handleLoadMore() {
-      if (this.loadingMore || !this.hasMore || !this.category) return
-
-      this.loadingMore = true
+    }
+    
+    const handleSortChange = async (sortValue) => {
+      currentSort.value = sortValue
+      await loadArticles({ sort: sortValue })
+    }
+    
+    const handleLoadMore = async () => {
+      if (loadingMore.value || !hasMore.value || !category.value) return
+      
+      loadingMore.value = true
       try {
-        await this.fetchArticlesByCategory({
-          categorySlug: this.slug,
+        await store.dispatch('article/fetchArticlesByCategory', {
+          categorySlug: props.slug,
           params: {
-            page: this.currentPage + 1,
+            page: currentPage.value + 1,
             limit: 10,
-            sort: this.currentSort
+            sort: currentSort.value
           }
         })
       } catch (error) {
         console.error('加载更多文章失败:', error)
       } finally {
-        this.loadingMore = false
+        loadingMore.value = false
       }
-    },
-
-    async initializePage() {
+    }
+    
+    const initializePage = async () => {
       // 确保分类数据已加载
-      if (!this.category) {
-        await this.fetchCategories()
+      if (!category.value) {
+        await store.dispatch('category/fetchCategories')
       }
-
-      if (this.category) {
-        this.selectCategory(this.category)
-        await this.loadArticles()
+      
+      if (category.value) {
+        store.dispatch('category/selectCategory', category.value)
+        await loadArticles()
         
         // 更新页面标题
-        document.title = `${this.category.name} - 技术博客`
+        document.title = `${category.value.name} - 技术博客`
       }
     }
-  },
-  async created() {
-    await this.initializePage()
-  },
-  async beforeRouteUpdate(to, from, next) {
-    if (to.params.slug !== from.params.slug) {
-      // 不直接修改props，而是重新初始化
-      await this.initializePage(to.params.slug)
+    
+    // 监听 slug 变化
+    watch(() => props.slug, async () => {
+      await initializePage()
+    })
+    
+    // 生命周期
+    onMounted(async () => {
+      await initializePage()
+    })
+    
+    return {
+      currentSort,
+      loadingMore,
+      articles,
+      loading,
+      hasMore,
+      category,
+      currentPage,
+      totalCount,
+      emptyMessage,
+      handleSortChange,
+      handleLoadMore
     }
-    next()
   }
 }
 </script>
